@@ -1,0 +1,37 @@
+---
+- name: Release URL Shortener
+  hosts: shortener_hosts
+  gather_facts: false
+
+  vars:
+    container_name: "url-shortener"
+    app_port: 4000
+    image: "url-shortener:latest"
+
+  tasks:
+    - name: Display target image
+      debug:
+        msg: "Releasing image {{ image }} as container {{ container_name }} on port {{ app_port }}"
+
+    - name: Stop existing container if present
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        state: absent
+        force_kill: true
+      ignore_errors: true
+
+    - name: Start refreshed container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "{{ app_port }}:4000"
+        env:
+          NODE_ENV: "production"
+          PORT: "4000"
+
+    - name: Confirm release
+      debug:
+        msg: "Released {{ image }} on host {{ inventory_hostname }}"
