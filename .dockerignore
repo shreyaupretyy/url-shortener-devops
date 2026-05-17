@@ -1,0 +1,9 @@
+node_modules
+spec
+deploy
+monitoring
+*.md
+.git
+.gitignore
+Jenkinsfile
+compose.yaml
